@@ -36,7 +36,22 @@ Our experimental setup is designed to simulate real-world scenarios where new us
 
 ## Results
 
-The experiments highlight the effectiveness of hybrid models in dealing with the cold start problem. These models not only provide more accurate recommendations but also show robustness in scenarios with sparse data.
+My hybrid model (`TsuHao_Movies_Recommendation_Hybrid.ipynb`) was evaluated across all
+610 users under a cold-start holdout: each user keeps only five of their ratings and
+the model predicts the rest. Averaged over users, mean squared error is **0.692** on
+the 1-5 rating scale.
+
+> Caveat on that figure: the notebook sums the per-user errors after dropping NaN
+> entries but divides by a fixed 610, so if any user produced a NaN the mean is
+> biased slightly low. The stored outputs do not record how many were dropped.
+
+Predictions blend the two halves 0.7 content-based to 0.3 collaborative. The content
+side embeds each film's genres, tags and title with SentenceTransformer and scores
+candidates by cosine similarity; the collaborative side is cosine-metric k-nearest
+neighbours over the user-item matrix.
+
+Across all four members' experiments, hybrid models handled the cold-start case better
+than either component alone and degraded more gracefully as ratings grew sparse.
 
 ## Conclusion
 
