@@ -12,18 +12,18 @@ We have employed and evaluated several standard and hybrid techniques to tackle 
 
 - **Collaborative Filtering (CF)**: Utilizes user-item interactions to predict user preferences. Variants within CF include:
   - **Memory-Based CF**: 
-    - **User-User Collaborative Filtering**: Predicts user preferences based on similarities with other users.
-    - **Item-Item Collaborative Filtering**: Recommends items based on similarities with items the user has previously interacted with.
+    - **User-User Collaborative Filtering**: Predicts user preferences based on similarities with other users. (Item-item CF is described in the report as the dual of this, but was not implemented or evaluated.)
   - **Model-Based CF**: 
     - **Matrix Factorization (MF)**: Decomposes user-item matrices to discover latent factors and predict unseen interactions.
 - **Content-Based Filtering**: Recommends items based on their content features. Techniques used for content vectorization include:
   - **TF-IDF (Term Frequency-Inverse Document Frequency)**: Analyzes the importance of words within a collection of documents to understand content significance and similarity.
-  - **BERT (Bidirectional Encoder Representations from Transformers)**: Utilizes deep learning to capture contextual information of text for a more nuanced understanding and matching of content.
+  - **Sentence embeddings**: `all-MiniLM-L6-v2` via `sentence-transformers` — a BERT-family bi-encoder — to capture contextual meaning in titles, genres and tags for content similarity.
 - **Hybrid Methods**: Combines multiple recommendation techniques to leverage their strengths and mitigate their weaknesses.
 
 ## Dataset
 
-Experiments were conducted using the [MovieLens dataset](https://grouplens.org/datasets/movielens/), which includes 100,000 ratings from 600 users on 9,000 movies. The dataset provides a rich source of user ratings, movie metadata, and user-generated tags.
+Experiments were conducted using the [MovieLens dataset](https://grouplens.org/datasets/movielens/), specifically `ml-latest-small`: 100,836 ratings from 610 users on 9,742 movies. (The
+project report rounds these to 100,000 / 600 / 9,000.) The dataset provides a rich source of user ratings, movie metadata, and user-generated tags.
 
 ## Experiments
 
@@ -41,17 +41,30 @@ My hybrid model (`TsuHao_Movies_Recommendation_Hybrid.ipynb`) was evaluated acro
 the model predicts the rest. Averaged over users, mean squared error is **0.692** on
 the 1-5 rating scale.
 
-> Caveat on that figure: the notebook sums the per-user errors after dropping NaN
-> entries but divides by a fixed 610, so if any user produced a NaN the mean is
-> biased slightly low. The stored outputs do not record how many were dropped.
+> Two caveats on that figure. The notebook sums the per-user errors after dropping
+> NaN entries but divides by a fixed 610, so if any user produced a NaN the mean is
+> biased slightly low; the stored outputs do not record how many were dropped. And
+> the holdout is deterministic — it keeps the first five ratings by column order
+> rather than sampling at random — so the number is reproducible but reflects one
+> particular choice of which ratings to withhold.
 
 Predictions blend the two halves 0.7 content-based to 0.3 collaborative. The content
 side embeds each film's genres, tags and title with SentenceTransformer and scores
 candidates by cosine similarity; the collaborative side is cosine-metric k-nearest
 neighbours over the user-item matrix.
 
-Across all four members' experiments, hybrid models handled the cold-start case better
-than either component alone and degraded more gracefully as ratings grew sparse.
+Across the four methods the team evaluated, the hybrids beat their own components.
+Table 1 of `Cold_Start_Problem_in_Recommender_Systems.pdf` reports loss per user:
+
+| Method | Loss per user |
+|---|---|
+| Collaborative Filtering | 0.73 |
+| Matrix Factorization | 3.63 |
+| Content-Based + Matrix Factorization | 0.64 |
+| Content-Based + k-NN (this notebook) | 0.69 |
+
+Both hybrids improve on the single method they extend. The report's 0.69 for
+Content-Based + k-NN is the same figure as the 0.692 above, rounded.
 
 ## Conclusion
 
