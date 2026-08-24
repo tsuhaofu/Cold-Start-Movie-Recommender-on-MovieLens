@@ -47,3 +47,18 @@ The findings suggest that hybrid recommender systems, which integrate multiple r
 - **Testing with Larger Datasets**: Expanding tests to larger datasets like the Netflix Prize dataset or more extensive MovieLens datasets to validate the models' robustness and adaptability.
 - **Incorporating More Complex Hybrid Methods**: Exploring sophisticated hybrid models and advanced NLP algorithms to better integrate genre and tag information.
 - **Using Advanced Deep Learning Techniques**: Integrating advanced deep-learning methods into hybrid models to further improve predictive performance and tackle the cold start problem.
+
+## Files
+
+| File | Author |
+|---|---|
+| `TsuHao_Movies_Recommendation_Hybrid.ipynb` | mine — the hybrid model: SBERT content embeddings plus cosine-KNN collaborative filtering, blended 0.7/0.3 |
+| `Felicia_MatrixFactorization.ipynb` | Felicia |
+| `Nikhil_main.py`, `Nikhil_mem_based.py` | Nikhil ([@nik610](https://github.com/nik610)) |
+| `Shreya_hybrid_content_and_matrixfactorization.ipynb` | Shreya |
+| `Cold_Start_Problem_in_Recommender_Systems.pdf` | the team's written report |
+
+This is a fork of [nik610/cold_start](https://github.com/nik610/cold_start), the
+original repository for a four-person course project. My contribution is the hybrid
+notebook, the report and this README. My teammates' files are theirs and are left
+exactly as they were.
